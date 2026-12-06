@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharm Exam Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday study tool: calm, clear, quick to drill
+   IDEA the course's own purple-and-gold lecture slides turned into a deck of study cards
+   PICTURE the working drill itself (question card, flashcard, live Fagerström dial) at the top
+   COLOUR white ground, deep course purple band, gold accent for what matters, green/red for right/wrong
+   TYPE Outfit display + Source Sans 3 text
+   LAYOUT purple band with title + tabs; tool directly below; phone stacks controls under the card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101c);--ink:light-dark(#1d1626,#f1ecf7);--mut:light-dark(#5b5266,#b8aec6);--pur:light-dark(#4b1f80,#2a1545);--pur2:light-dark(#4b1f80,#c9a8f0);--gold:#f2b705;--tint:light-dark(#f4eefb,#211a2c);--line:light-dark(#dcd2e9,#3a2f4a);--card:light-dark(#ffffff,#1c1626);--ok:light-dark(#17703f,#6fdba4);--okb:light-dark(#e3f5ea,#163323);--bad:light-dark(#b3261e,#ff9a90);--badb:light-dark(#fde8e6,#3a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Outfit,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.x{display:inline-block;font:600 13px/1.4 "Source Sans 3",sans-serif;background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--ink);border-radius:4px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pur);color:#fff;border-bottom:6px solid var(--gold)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;padding-top:28px;padding-bottom:0}
+.top h1{font-size:clamp(30px,4.4vw,46px);font-weight:700;color:#fff}
+.top p{margin:6px 0 18px;color:#e6dbf5;max-width:56ch}
+.unit{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:10px;margin-bottom:18px;flex-wrap:wrap}
+.unit button{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:7px;min-height:44px;cursor:pointer;font-weight:600}
+.unit button[aria-pressed=true]{background:#fff;color:#3b1766}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;width:100%;scrollbar-width:none}
+nav.tabs a{flex:none;color:#e6dbf5;text-decoration:none;padding:12px 16px 14px;font:600 16px Outfit,sans-serif;border-radius:10px 10px 0 0}
+nav.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Pharm exam review</h1>
+      <p>Respiratory care pharmacology: smoking cessation drug therapy and anti-infective agents, built from your lecture slides.</p>
+    </div>
+    <div class="unit" role="group" aria-label="Unit">
+      <button id="u-all" data-u="all" aria-pressed="true">Both units</button>
+      <button id="u-s" data-u="s" aria-pressed="false">Smoking cessation</button>
+      <button id="u-a" data-u="a" aria-pressed="false">Anti-infectives</button>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#quiz">Quiz</a>
+      <a href="#cards">Flashcards</a>
+      <a href="#cases">Clinical cases</a>
+      <a href="#ftnd">Fagerström tool</a>
+      <a href="#guide">Study guide</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:28px 0 64px}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar h2{font-size:clamp(26px,3vw,34px)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--pur2)}
+.btn.pri{background:var(--pur2);border-color:var(--pur2);color:var(--bg)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d1626}
+select.btn{padding-right:10px}
+.meter{height:8px;background:var(--tint);border-radius:8px;overflow:hidden;margin:0 0 18px}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,34px);box-shadow:0 1px 0 var(--line)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--mut);font-size:15px;margin-bottom:10px}
+.qmeta b{color:var(--pur2)}
+.qtext{font:600 clamp(20px,2.3vw,25px)/1.3 Outfit,sans-serif;margin:0 0 20px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:52px;cursor:pointer;font-size:17px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--pur2);background:var(--tint)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font:600 14px Outfit,sans-serif}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okb)}.opt.right .k{background:var(--ok);color:var(--bg)}
+.opt.wrong{border-color:var(--bad);background:var(--badb)}.opt.wrong .k{background:var(--bad);color:var(--bg)}
+.expl{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--tint);border-left:5px solid var(--gold)}
+.expl b.ok{color:var(--ok)}.expl b.no{color:var(--bad)}
+.next{display:flex;justify-content:flex-end;margin-top:16px}
+.sum{text-align:center;padding:12px 0}
+.sum .big{font:700 clamp(56px,9vw,88px)/1 Outfit,sans-serif;color:var(--pur2)}
+.miss{text-align:left;margin-top:22px;display:grid;gap:10px}
+.miss div{padding:12px 14px;border:1.5px solid var(--line);border-radius:12px}
+.miss small{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+.hint{color:var(--mut);font-size:15px;margin:14px 0 0}
+</style>
+<main class="wrap">
+
+<section id="v-quiz" class="view" aria-labelledby="h-quiz">
+  <div class="bar">
+    <h2 id="h-quiz">Practice quiz</h2>
+    <div class="ctl">
+      <label for="qlen" class="hint" style="margin:0">Questions</label>
+      <select id="qlen" class="btn"><option value="10">10</option><option value="20" selected>20</option><option value="999">All</option></select>
+      <button class="btn pri" id="qnew">New quiz</button>
+    </div>
+  </div>
+  <div class="meter"><i id="qbar"></i></div>
+  <div id="quiz"></div>
+  <p class="hint">Keys: 1–5 pick an answer, Enter goes on. Items tagged <span class="x">Beyond slides</span> come from standard respiratory pharmacology references, not your lecture; check them against what your instructor emphasised.</p>
+</section>
+
+<style>
+.fc{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+.flash{position:relative;min-height:300px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);padding:clamp(22px,4vw,44px);cursor:pointer;display:flex;flex-direction:column;justify-content:center;text-align:center;width:100%;font:inherit}
+.flash.back{background:var(--tint);border-color:var(--pur2)}
+.flash .side{position:absolute;top:14px;left:18px;font-size:14px;color:var(--mut)}
+.flash .ftxt{font:600 clamp(22px,2.8vw,30px)/1.25 Outfit,sans-serif;text-wrap:balance}
+.flash.back .ftxt{font:400 clamp(18px,2vw,21px)/1.5 "Source Sans 3",sans-serif;text-align:left;text-wrap:pretty}
+.flash .tap{position:absolute;bottom:12px;right:18px;font-size:14px;color:var(--mut)}
+.fside{display:grid;gap:10px}
+.fside .stat{padding:14px 16px;border-radius:12px;background:var(--tint)}
+.fside .stat b{font:700 30px Outfit,sans-serif;color:var(--pur2);display:block}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.frow .btn{min-height:52px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pur2)}
+@media(max-width:760px){.fc{grid-template-columns:minmax(0,1fr)}.fside{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-cards" class="view" aria-labelledby="h-cards">
+  <div class="bar"><h2 id="h-cards">Flashcards</h2><div class="ctl"><button class="btn" id="fshuf">Shuffle</button><button class="btn" id="freset">Reset progress</button></div></div>
+  <div class="fc">
+    <div>
+      <button class="flash" id="flash" aria-live="polite"></button>
+      <div class="frow"><button class="btn" id="fagain">Still learning</button><button class="btn gold" id="fgot">Got it</button></div>
+      <p class="hint">Tap the card or press Space to flip. Right arrow skips ahead.</p>
+    </div>
+    <div class="fside">
+      <div class="stat"><b id="fpos">1 / 1</b>Card in this deck</div>
+      <div class="stat"><b id="fknown">0</b>Marked “got it”</div>
+      <label class="chk"><input type="checkbox" id="fhide"> Hide cards I know</label>
+    </div>
+  </div>
+</section>
+
+<section id="v-cases" class="view" aria-labelledby="h-cases">
+  <div class="bar"><h2 id="h-cases">Clinical cases</h2><div class="ctl"><button class="btn pri" id="cnew">Shuffle cases</button></div></div>
+  <div class="meter"><i id="cbar"></i></div>
+  <div id="cases"></div>
+  <p class="hint">Pick the best therapy for each patient. These drill two outline objectives: choosing nicotine replacement for different situations, and recommending anti-infective agents for different diseases.</p>
+</section>
+
+<style>
+.ft{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.fq{display:grid;gap:14px}
+.fq fieldset{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0;background:var(--card)}
+.fq legend{font-weight:600;padding:0 6px;line-height:1.35}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg label{flex:1 1 auto;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;text-align:center;line-height:1.25}
+.seg span em{font-style:normal;font:600 13px Outfit,sans-serif;color:var(--mut)}
+.seg input:checked+span{background:var(--pur2);border-color:var(--pur2);color:var(--bg)}
+.seg input:checked+span em{color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.res{position:sticky;top:12px;border-radius:18px;background:var(--pur);color:#fff;padding:24px}
+.res .n{font:700 clamp(64px,10vw,96px)/1 Outfit,sans-serif}
+.res .n small{font-size:.3em;color:#e6dbf5;font-weight:500}
+.res h3{font-size:26px;margin:6px 0 14px;color:var(--gold)}
+.scale{display:grid;grid-template-columns:3fr 2fr 1fr 2fr 3fr;gap:3px;margin:8px 0 4px}
+.scale i{height:14px;border-radius:3px;background:rgba(255,255,255,.18)}
+.scale i.on{background:var(--gold)}
+.scl{display:grid;grid-template-columns:3fr 2fr 1fr 2fr 3fr;gap:3px;font-size:13px;color:#e6dbf5}
+.res ul{padding-left:20px;margin:14px 0 0}
+.res li{margin:4px 0}
+.res .x{background:rgba(242,183,5,.3);color:#fff}
+.vig{border:1.5px dashed var(--pur2);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--tint)}
+.vig p{margin:6px 0 10px}
+@media(max-width:820px){.ft{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+</style>
+<section id="v-ftnd" class="view" aria-labelledby="h-ftnd">
+  <div class="bar"><h2 id="h-ftnd">Fagerström Test for Nicotine Dependence</h2><div class="ctl"><button class="btn gold" id="fpat">Practice patient</button><button class="btn" id="fclr">Clear</button></div></div>
+  <div class="ft">
+    <div>
+      <div class="vig" id="vig" hidden></div>
+      <form class="fq" id="fform"></form>
+    </div>
+    <aside class="res" id="fres" aria-live="polite"></aside>
+  </div>
+</section>
+
+<style>
+.gl{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.gl a{flex:none;padding:8px 12px;border-radius:999px;background:var(--tint);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+.gsec{border-top:1.5px solid var(--line);padding:26px 0 8px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 32px}
+.gsec>header h3{font-size:24px}
+.gsec>header p{color:var(--mut);font-size:15px;margin:8px 0 0}
+.gsec .tag{display:inline-block;font:600 13px Outfit,sans-serif;color:var(--pur2);margin-bottom:6px}
+.gb{max-width:860px}
+.gb p{margin:0 0 12px}
+.gb ul,.gb ol{margin:0 0 14px;padding-left:22px}
+.gb li{margin:4px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.box h4{font-size:19px;margin-bottom:8px;color:var(--pur2)}
+.box ol,.box ul{margin:0}
+.scroll{overflow-x:auto;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 15px Outfit,sans-serif;background:var(--tint)}
+td b{color:var(--pur2)}
+td.n{text-align:right;white-space:nowrap}
+.note{font-size:15px;color:var(--mut)}
+@media(max-width:820px){.gsec{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font:600 13px Outfit,sans-serif;color:var(--mut)}}
+</style>
+<section id="v-guide" class="view" aria-labelledby="h-guide">
+  <div class="bar"><h2 id="h-guide">Study guide by outline objective</h2></div>
+  <nav class="gl" id="gl" aria-label="Guide sections"></nav>
+
+  <article class="gsec" data-u="s" id="g-nic">
+    <header><span class="tag">Smoking cessation</span><h3>Nicotine and physical addiction</h3><p>Objective: evaluate physical addiction level</p></header>
+    <div class="gb">
+      <p><b>Nicotine</b> and <b>lobeline</b> are naturally occurring alkaloids. They stimulate acetylcholine receptors of both the sympathetic and parasympathetic systems (autonomic ganglia), plus cholinergic <b>nicotinic receptors</b> at skeletal muscle and in the brain.</p>
+      <div class="box"><h4>Signs of strong physical addiction to nicotine</h4><ul>
+        <li>Smokes <b>more than 15 cigarettes a day</b></li>
+        <li>Inhales smoke frequently and deeply</li>
+        <li>Smokes <b>within 30 minutes of rising</b></li>
+        <li>Hates to give up the first morning cigarette; smokes more in the morning</li>
+        <li>Finds it hard to refrain in smoke-free places</li>
+        <li>Smokes even when ill enough to be bed-ridden</li>
+      </ul></div>
+      <p style="margin-top:14px"><b>Smoking and depression.</b> Nicotine dependence symptoms track with the size of depressive symptoms, and negative or depressed patients are less likely to quit. That is why the antidepressant effect of <b>bupropion</b> helps with cessation.</p>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="s" id="g-ftnd">
+    <header><span class="tag">Smoking cessation</span><h3>Fagerström Test (FTND)</h3><p>Objective: evaluate a Fagerström score. Try the <a href="#ftnd">interactive tool</a>.</p></header>
+    <div class="gb">
+      <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
+        <tr><td data-l="Question">How soon after waking do you smoke your first cigarette?</td><td data-l="0">After 60 min</td><td data-l="1">31–60 min</td><td data-l="2">6–30 min</td><td data-l="3">Within 5 min</td></tr>
+        <tr><td data-l="Question">Hard to refrain where smoking is forbidden (church, library, theatre)?</td><td data-l="0">No</td><td data-l="1">Yes</td><td></td><td></td></tr>
+        <tr><td data-l="Question">Which cigarette would you hate most to give up?</td><td data-l="0">Any other</td><td data-l="1">First one in the morning</td><td></td><td></td></tr>
+        <tr><td data-l="Question">Cigarettes per day?</td><td data-l="0">10 or fewer</td><td data-l="1">11–20</td><td data-l="2">21–30</td><td data-l="3">31 or more</td></tr>
+        <tr><td data-l="Question">Smoke more in the first hours after waking than the rest of the day?</td><td data-l="0">No</td><td data-l="1">Yes</td><td></td><td></td></tr>
+        <tr><td data-l="Question">Smoke when so ill you are in bed most of the day?</td><td data-l="0">No</td><td data-l="1">Yes</td><td></td><td></td></tr>
+      </tbody></table></div>
+      <div class="two">
+        <div class="box"><h4>Interpretation (add all 6 items, max 10)</h4><ul>
+          <li><b>0–2</b> low dependence</li><li><b>3–4</b> low to moderate</li><li><b>5</b> moderate</li><li><b>6–7</b> high</li><li><b>8–10</b> very high</li></ul></div>
+        <div class="box"><h4>The number to remember</h4><p><b>6 or higher = high nicotine dependence.</b> These patients will have difficulty overcoming the initial withdrawal symptoms.</p><p class="note">Only two items score 0–3: time to first cigarette and cigarettes per day.</p></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="s" id="g-5a">
+    <header><span class="tag">Smoking cessation</span><h3>The 5 A’s and 5 R’s</h3><p>Objective: use them when discussing a cessation program</p></header>
+    <div class="gb"><div class="two">
+      <div class="box"><h4>5 A’s: for every patient</h4><ol>
+        <li><b>Ask</b>: screen all patients for tobacco use, every patient, every visit.</li>
+        <li><b>Advise</b>: strongly advise all smokers to quit.</li>
+        <li><b>Assess</b>: the patient’s readiness to quit.</li>
+        <li><b>Assist</b>: help build a quit plan; pick pharmacotherapy; recommend counseling and support groups.</li>
+        <li><b>Arrange</b>: monitor progress and arrange follow-up.</li></ol></div>
+      <div class="box"><h4>5 R’s: if not ready to quit</h4><ol>
+        <li><b>Relevance</b>: why quitting matters to this patient’s health.</li>
+        <li><b>Risks</b>: the risks of continuing to smoke.</li>
+        <li><b>Rewards</b>: health and financial rewards of quitting.</li>
+        <li><b>Roadblocks</b>: ask about barriers to quitting.</li>
+        <li><b>Repeat</b>: repeat the motivational message at every encounter.</li></ol></div>
+    </div>
+    <p class="note">Memory hook: the A’s run in clinic order (find, tell, gauge, help, follow up). The R’s are the motivational talk you give when “Assess” shows the patient isn’t ready.</p></div>
+  </article>
+
+  <article class="gsec" data-u="s" id="g-nrt">
+    <header><span class="tag">Smoking cessation</span><h3>Nicotine replacement therapy</h3><p>Objective: determine appropriate NRT for various situations</p></header>
+    <div class="gb">
+      <div class="two">
+        <div class="box"><h4>Rules from lecture</h4><ul>
+          <li>Pharmacotherapy won’t succeed until the patient has <b>truly decided to quit</b>.</li>
+          <li>NRT relieves withdrawal; use it inside a <b>comprehensive program</b> to raise compliance and cut relapse.</li>
+          <li>Deliver <b>less nicotine than smoking</b>, but enough to blunt withdrawal.</li>
+          <li>Gives <b>more consistent blood levels</b> than a cigarette.</li>
+          <li>Taper gradually and <b>stop by 3 months</b>.</li>
+          <li>Weigh use in <b>cardiovascular disease</b>.</li></ul></div>
+        <div class="box"><h4>Precautions</h4><ul>
+          <li>Products contain active nicotine: smoking while on NRT can cause <b>toxic blood levels</b>. Stop smoking when starting therapy.</li>
+          <li>Dependence can <b>transfer</b> from tobacco to the replacement product.</li>
+          <li>Health care workers avoid handling active products; nicotine absorbs through skin. <b>Wash with water only.</b></li>
+          <li>Dispose of used products properly.</li></ul></div>
+      </div>
+      <p><b>Four methods of NRT:</b> patch, gum or lozenge, nasal spray, oral inhaler. Matching a product to a patient <span class="x">Beyond slides</span>:</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Best for</th><th>Key dosing and use</th><th>Avoid or caution</th></tr></thead><tbody>
+        <tr><td data-l="Product"><b>Patch</b> (OTC)</td><td data-l="Best for">Steady all-day smokers; wants once-a-day simplicity</td><td data-l="Key dosing and use">&gt;10 cig/day: 21 mg → 14 → 7 mg; ≤10/day start 14 mg. New site each day, clean hairless skin. Slow onset, steady level.</td><td data-l="Avoid or caution">Skin disorders. Vivid dreams or insomnia: remove at bedtime.</td></tr>
+        <tr><td data-l="Product"><b>Gum</b> (OTC)</td><td data-l="Best for">Wants control over cravings; no dental problems</td><td data-l="Key dosing and use">4 mg if first cigarette within 30 min of waking, otherwise 2 mg. “Chew and park.” No acidic drinks (coffee, soda, juice) 15 min before or during.</td><td data-l="Avoid or caution">Dentures, TMJ or jaw problems</td></tr>
+        <tr><td data-l="Product"><b>Lozenge</b> (OTC)</td><td data-l="Best for">Denture wearers; can’t or won’t chew gum</td><td data-l="Key dosing and use">Same 2 mg / 4 mg rule as gum. Let it dissolve; don’t chew or swallow.</td><td data-l="Avoid or caution">Mouth irritation, hiccups, nausea</td></tr>
+        <tr><td data-l="Product"><b>Nasal spray</b> (Rx)</td><td data-l="Best for">Heavy, highly dependent smokers who need fast relief</td><td data-l="Key dosing and use">Fastest onset of any NRT, closest to a cigarette. One dose = one spray each nostril.</td><td data-l="Avoid or caution">Nasal disease, sinusitis, reactive airway disease. Highest dependence risk.</td></tr>
+        <tr><td data-l="Product"><b>Oral inhaler</b> (Rx)</td><td data-l="Best for">Misses the hand-to-mouth ritual</td><td data-l="Key dosing and use">Puffed; nicotine absorbs in the mouth and throat, not the lungs.</td><td data-l="Avoid or caution">Bronchospastic disease. Works poorly in cold weather.</td></tr>
+        <tr><td data-l="Product"><b>Combination NRT</b></td><td data-l="Best for">High dependence; breakthrough cravings on the patch</td><td data-l="Key dosing and use">Patch for baseline, plus gum, lozenge, spray or inhaler as needed. Most effective NRT approach.</td><td data-l="Avoid or caution">Same as each product</td></tr>
+      </tbody></table></div>
+      <p><b>Non-nicotine drugs</b> <span class="x">Beyond slides</span></p>
+      <div class="two">
+        <div class="box"><h4>Bupropion SR (Zyban)</h4><ul><li>Antidepressant; good if depression history; blunts weight gain</li><li>Start 1–2 weeks before quit date</li><li>Contraindicated: seizure disorder, bulimia or anorexia, MAOI use</li></ul></div>
+        <div class="box"><h4>Varenicline (Chantix)</h4><ul><li>Partial agonist at nicotinic receptors: eases cravings and blocks smoking reward</li><li>Start 1 week before quit date; take after food with water</li><li>Nausea and vivid dreams common</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="s" id="g-edu">
+    <header><span class="tag">Smoking cessation</span><h3>Patient education</h3><p>Objective: educate a patient who needs smoking cessation</p></header>
+    <div class="gb">
+      <p>The lecture’s recommendations: <b>group counseling</b>, <b>nicotine replacement</b>, <b>drug therapy</b>, <b>frequent reminders</b> that quitting improves quality of life, and <b>talks with a respiratory therapist</b> or other provider about how smoking affects the cardiopulmonary system.</p>
+      <div class="box"><h4>What to teach</h4><ul>
+        <li>Set a quit date. <b>Stop smoking completely</b> when NRT starts; smoking on NRT risks nicotine toxicity.</li>
+        <li>How to use the chosen product correctly (patch site rotation, chew-and-park, no acidic drinks with gum).</li>
+        <li>NRT is temporary: taper and <b>stop by about 3 months</b> to avoid trading one dependence for another.</li>
+        <li>Expect withdrawal (cravings, irritability, poor sleep); NRT blunts it but doesn’t remove it.</li>
+        <li>Mood matters: report depression; bupropion may help.</li>
+        <li>Handle and <b>dispose of products safely</b>, away from children and pets; rinse skin contact with water only.</li>
+        <li>Join counseling or a support group; schedule follow-up (Arrange).</li>
+        <li>Relapse is common. Each attempt counts; keep going.</li></ul></div>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-basic">
+    <header><span class="tag">Anti-infectives</span><h3>Basic concepts of therapy</h3><p>Objective: understand basic concepts of anti-infective therapy</p></header>
+    <div class="gb">
+      <p><b>Antimicrobial, anti-infective, antibiotic:</b> natural or synthetic chemicals toxic to bacteria and other microorganisms.</p>
+      <div class="two">
+        <div class="box"><h4>Bacteriostatic</h4><p>Inhibits replication and prevents growth <b>without destroying</b> the organism; the immune system finishes the job.</p><p class="note">Examples: tetracyclines, macrolides, sulfonamides, clindamycin <span class="x">Beyond slides</span></p></div>
+        <div class="box"><h4>Bactericidal</h4><p><b>Actively kills</b> bacteria.</p><p class="note">Examples: penicillins, cephalosporins, aminoglycosides (tobramycin), fluoroquinolones, vancomycin <span class="x">Beyond slides</span></p></div>
+      </div>
+      <div class="two">
+        <div class="box"><h4>Monitoring: clinical response</h4><ul><li>Signs and symptoms of infection gone</li><li>Cough improves</li><li>Less shortness of breath</li><li>Declining WBC count</li><li>Fever eliminated</li></ul></div>
+        <div class="box"><h4>Monitoring: microbiologic response</h4><p>The microorganism has been <b>eliminated</b> (follow-up culture).</p></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-spec">
+    <header><span class="tag">Anti-infectives</span><h3>Broad vs narrow spectrum</h3><p>Objective: differentiate broad- and narrow-spectrum antibiotics</p></header>
+    <div class="gb">
+      <p><b>Broad-spectrum</b> antibiotics work against a <b>wider range</b> of bacteria than narrow-spectrum ones.</p>
+      <div class="two">
+        <div class="box"><h4>Broad <span class="x">Beyond slides</span></h4><ul><li>Gram-positive and gram-negative coverage</li><li>Used <b>empirically</b> when the organism is unknown or the patient is very sick</li><li>Downsides: kills normal flora → superinfection (<i>C. difficile</i>, <i>Candida</i>); drives resistance</li><li>Examples: carbapenems, 3rd/4th-gen cephalosporins, fluoroquinolones, tetracyclines, piperacillin-tazobactam</li></ul></div>
+        <div class="box"><h4>Narrow <span class="x">Beyond slides</span></h4><ul><li>Targets a limited group of organisms</li><li>Used once culture and sensitivity identifies the organism</li><li>Less disruption of flora, less resistance pressure</li><li>Examples: penicillin G, vancomycin (gram-positive), aminoglycosides (aerobic gram-negative), aztreonam (gram-negative only)</li></ul></div>
+      </div>
+      <p><b>Exam logic:</b> start broad when you must, draw cultures first, then <b>de-escalate</b> to the narrowest effective drug once sensitivities return.</p>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-res">
+    <header><span class="tag">Anti-infectives</span><h3>Sensitivity and resistance</h3><p>Objective: discuss implications of sensitivities and resistance patterns</p></header>
+    <div class="gb">
+      <div class="box" style="margin-bottom:14px"><h4>How resistance develops (lecture)</h4><ul>
+        <li>The drug is <b>destroyed by bacterial enzymes</b>: β-lactamase–producing bacteria inactivate <b>penicillins and cephalosporins</b>.</li>
+        <li>Organisms <b>alter the binding-site proteins</b> the antibiotic targets.</li>
+        <li>Patients take antibiotics when they are <b>not clinically indicated</b> (e.g., viral colds).</li></ul></div>
+      <p><b>Implications</b> <span class="x">Beyond slides</span></p>
+      <ul>
+        <li><b>Culture and sensitivity (C&amp;S)</b> shows which drugs inhibit the organism (“sensitive” vs “resistant”); obtain cultures <b>before the first dose</b>.</li>
+        <li>A hospital <b>antibiogram</b> (local resistance patterns) guides empiric choices before results are back.</li>
+        <li>β-lactamase inhibitors (clavulanate, sulbactam, tazobactam) are paired with penicillins to protect them.</li>
+        <li>MRSA has altered penicillin-binding proteins → treat with vancomycin or linezolid.</li>
+        <li>Finish the full prescribed course; never use antibiotics for viral illness.</li></ul>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-class">
+    <header><span class="tag">Anti-infectives</span><h3>Drug classifications</h3><p>Objective: identify antibiotic, antiviral, antitubercular and antifungal classes</p></header>
+    <div class="gb">
+      <div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Class</th><th>Examples</th><th>Key points</th></tr></thead><tbody>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Penicillins</b></td><td data-l="Examples">Penicillin G, amoxicillin, piperacillin</td><td data-l="Key points">β-lactam, bactericidal; inactivated by β-lactamase; allergy</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Cephalosporins</b></td><td data-l="Examples">Cefazolin, ceftriaxone, cefepime</td><td data-l="Key points">β-lactam; later generations add gram-negative coverage</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Carbapenems</b></td><td data-l="Examples">Imipenem, meropenem</td><td data-l="Key points">Very broad; reserved for resistant infections</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Monobactam</b></td><td data-l="Examples">Aztreonam (Cayston inhaled)</td><td data-l="Key points">Gram-negative only; CF inhaled use</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Aminoglycosides</b></td><td data-l="Examples">Tobramycin (TOBI), gentamicin, amikacin</td><td data-l="Key points">Gram-negative, bactericidal; ototoxic, nephrotoxic, fetal harm</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Macrolides</b></td><td data-l="Examples">Azithromycin, clarithromycin</td><td data-l="Key points">Atypical pneumonia coverage; bacteriostatic</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Tetracyclines</b></td><td data-l="Examples">Doxycycline</td><td data-l="Key points">Broad, bacteriostatic; avoid in pregnancy and young children</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Fluoroquinolones</b></td><td data-l="Examples">Levofloxacin, ciprofloxacin</td><td data-l="Key points">Broad “respiratory quinolones”; tendon rupture risk</td></tr>
+        <tr><td data-l="Group">Antibacterial</td><td data-l="Class"><b>Glycopeptide</b></td><td data-l="Examples">Vancomycin</td><td data-l="Key points">Gram-positive incl. MRSA; monitor levels</td></tr>
+        <tr><td data-l="Group">Antitubercular</td><td data-l="Class"><b>First-line</b></td><td data-l="Examples">Rifampin, isoniazid, pyrazinamide, ethambutol (RIPE)</td><td data-l="Key points">Always in combination; isoniazid hepatotoxic</td></tr>
+        <tr><td data-l="Group">Antiviral</td><td data-l="Class"><b>Nucleoside analog</b></td><td data-l="Examples">Ribavirin (Virazole)</td><td data-l="Key points">Aerosol via SPAG for severe RSV; teratogenic</td></tr>
+        <tr><td data-l="Group">Antiviral</td><td data-l="Class"><b>Neuraminidase inhibitors</b></td><td data-l="Examples">Zanamivir (Relenza), oseltamivir (Tamiflu)</td><td data-l="Key points">Influenza A and B; start early</td></tr>
+        <tr><td data-l="Group">Antifungal</td><td data-l="Class"><b>Polyenes</b></td><td data-l="Examples">Amphotericin B, nystatin</td><td data-l="Key points">Ampho B for severe systemic fungi (nephrotoxic); nystatin swish for thrush</td></tr>
+        <tr><td data-l="Group">Antifungal</td><td data-l="Class"><b>Azoles</b></td><td data-l="Examples">Fluconazole, voriconazole, itraconazole</td><td data-l="Key points">Candida; voriconazole for aspergillosis; liver toxicity, drug interactions</td></tr>
+        <tr><td data-l="Group">Antifungal</td><td data-l="Class"><b>Echinocandins</b></td><td data-l="Examples">Caspofungin, micafungin</td><td data-l="Key points">Invasive Candida and Aspergillus; IV only</td></tr>
+        <tr><td data-l="Group">Antiprotozoal</td><td data-l="Class"><b>Pentamidine</b></td><td data-l="Examples">NebuPent</td><td data-l="Key points">Aerosol PCP prophylaxis via Respirgard II</td></tr>
+      </tbody></table></div>
+      <p class="note">Drugs named in your lecture: pentamidine, tobramycin, aztreonam, isoniazid, tranexamic acid, ribavirin, zanamivir. The rest of this table is <span class="x">Beyond slides</span>.</p>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-aer">
+    <header><span class="tag">Anti-infectives</span><h3>Aerosolized agents from lecture</h3><p>Know indication, device and precautions for each</p></header>
+    <div class="gb"><div class="two">
+      <div class="box"><h4>Pentamidine (NebuPent)</h4><ul><li>Antiprotozoal; <b>prophylaxis</b> of <i>Pneumocystis jiroveci</i> pneumonia (formerly <i>P. carinii</i>)</li><li>Immunocompromised: <b>AIDS</b>, organ transplant</li><li>Nebulizer: <b>Respirgard II</b></li><li><span class="x">Beyond slides</span> Cough and bronchospasm: pretreat with a bronchodilator</li></ul></div>
+      <div class="box"><h4>Tobramycin (TOBI)</h4><ul><li><b>Aminoglycoside</b>; gram-negative; <b>bactericidal</b></li><li>Chronic <b><i>Pseudomonas aeruginosa</i> in CF</b>, alternative to IV</li><li>Don’t mix with other drugs; give under containment</li><li>Fetal harm in pregnancy; cough and bronchospasm</li><li><span class="x">Beyond slides</span> 28 days on, 28 days off</li></ul></div>
+      <div class="box"><h4>Aztreonam (Cayston)</h4><ul><li>Parenteral and inhaled</li><li>Wide gram-negative activity in CF airways</li><li>Approved for CF patients <b>≥7 years</b></li><li><span class="x">Beyond slides</span> Monobactam; bronchodilator first</li></ul></div>
+      <div class="box"><h4>Ribavirin (Virazole)</h4><ul><li>Active against influenza and herpes simplex</li><li><b>RSV</b> in high-risk infants and children (e.g., transplant)</li><li>Not routine; only life-threatening cases; AHRQ: “possibly ineffective”</li><li>Delivered by <b>SPAG</b> generator</li><li>Surgical masks don’t stop 1–2 µm particles; dermal absorption negligible; use containment with an oxygen hood</li><li><span class="x">Beyond slides</span> Teratogenic: pregnant staff avoid exposure</li></ul></div>
+      <div class="box"><h4>Zanamivir (Relenza)</h4><ul><li>Uncomplicated influenza, adults and children older than 5, <b>early in onset</b></li><li>Off-label: H1N1 influenza A</li><li>Lecture: not approved to prevent influenza; doesn’t reduce transmission</li><li>No benefit for non-influenza infections</li><li>Dry powder <b>Diskhaler</b></li><li><span class="x">Beyond slides</span> Can cause bronchospasm in asthma and COPD</li></ul><p class="note">Current US labeling differs slightly (treatment age 7+, prophylaxis 5+). Answer exam items the way your lecture states them.</p></div>
+      <div class="box"><h4>Tranexamic acid (TXA)</h4><ul><li>TB emergency: <b>pulmonary hemorrhage</b></li><li>Nebulized TXA is effective</li><li><b>Antifibrinolytic</b>: stabilizes existing clots to stop or reduce bleeding</li></ul></div>
+    </div></div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-tb">
+    <header><span class="tag">Anti-infectives</span><h3>Antitubercular therapy</h3><p>Combination therapy is the rule</p></header>
+    <div class="gb">
+      <ul><li>TB treatment is a <b>combination of first-line drugs</b>.</li><li><b>Second-line</b> drugs are reserved for <b>treatment-resistant TB or drug intolerance</b>.</li><li><b>Isoniazid</b>: used for both <b>prophylaxis and treatment</b>; major <b>hepatic toxicity</b>.</li></ul>
+      <div class="scroll"><table class="stack"><thead><tr><th>First-line drug <span class="x">Beyond slides</span></th><th>Hallmark side effect</th></tr></thead><tbody>
+        <tr><td data-l="Drug"><b>Rifampin</b></td><td data-l="Side effect">Orange-red urine, tears, sweat; many drug interactions</td></tr>
+        <tr><td data-l="Drug"><b>Isoniazid</b></td><td data-l="Side effect">Hepatotoxicity; peripheral neuropathy (give vitamin B6)</td></tr>
+        <tr><td data-l="Drug"><b>Pyrazinamide</b></td><td data-l="Side effect">Hepatotoxicity; raised uric acid (gout)</td></tr>
+        <tr><td data-l="Drug"><b>Ethambutol</b></td><td data-l="Side effect">Optic neuritis: check vision and red-green color perception</td></tr>
+      </tbody></table></div>
+    </div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-rec">
+    <header><span class="tag">Anti-infectives</span><h3>Recommending agents by disease</h3><p>Objective: recommend anti-infectives for various diseases. Drill these in <a href="#cases">Clinical cases</a>.</p></header>
+    <div class="gb"><div class="scroll"><table class="stack"><thead><tr><th>Disease or situation</th><th>Agent</th><th>Why</th></tr></thead><tbody>
+      <tr><td data-l="Disease">PCP prophylaxis in AIDS or transplant</td><td data-l="Agent"><b>Aerosolized pentamidine</b></td><td data-l="Why">Lecture indication; Respirgard II. (TMP-SMX is usual first choice <span class="x">Beyond slides</span>)</td></tr>
+      <tr><td data-l="Disease">CF with chronic <i>Pseudomonas</i></td><td data-l="Agent"><b>Inhaled tobramycin (TOBI)</b></td><td data-l="Why">Aminoglycoside, gram-negative, alternative to IV</td></tr>
+      <tr><td data-l="Disease">CF gram-negative infection, age ≥7</td><td data-l="Agent"><b>Inhaled aztreonam (Cayston)</b></td><td data-l="Why">Wide gram-negative activity in CF airways</td></tr>
+      <tr><td data-l="Disease">Life-threatening RSV, high-risk infant</td><td data-l="Agent"><b>Ribavirin by SPAG</b></td><td data-l="Why">Not for routine RSV</td></tr>
+      <tr><td data-l="Disease">Uncomplicated influenza, early onset</td><td data-l="Agent"><b>Zanamivir (Diskhaler)</b></td><td data-l="Why">Avoid if asthma or COPD; oseltamivir is the oral option <span class="x">Beyond slides</span></td></tr>
+      <tr><td data-l="Disease">Active pulmonary TB</td><td data-l="Agent"><b>First-line combination</b></td><td data-l="Why">Never one drug alone</td></tr>
+      <tr><td data-l="Disease">Latent TB or exposure</td><td data-l="Agent"><b>Isoniazid</b></td><td data-l="Why">Prophylaxis; watch the liver</td></tr>
+      <tr><td data-l="Disease">TB with pulmonary hemorrhage</td><td data-l="Agent"><b>Nebulized TXA</b></td><td data-l="Why">Antifibrinolytic stabilizes clots</td></tr>
+      <tr><td data-l="Disease">MRSA pneumonia <span class="x">Beyond slides</span></td><td data-l="Agent"><b>Vancomycin or linezolid</b></td><td data-l="Why">Resistant to β-lactams</td></tr>
+      <tr><td data-l="Disease">Oral thrush (e.g., from inhaled steroids) <span class="x">Beyond slides</span></td><td data-l="Agent"><b>Nystatin or fluconazole</b></td><td data-l="Why">Candida; rinse mouth after ICS to prevent</td></tr>
+      <tr><td data-l="Disease">Invasive aspergillosis <span class="x">Beyond slides</span></td><td data-l="Agent"><b>Voriconazole</b></td><td data-l="Why">Azole of choice for Aspergillus</td></tr>
+      <tr><td data-l="Disease">Severe systemic fungal infection <span class="x">Beyond slides</span></td><td data-l="Agent"><b>Amphotericin B</b></td><td data-l="Why">Broad antifungal; nephrotoxic</td></tr>
+      <tr><td data-l="Disease">Septic, organism unknown <span class="x">Beyond slides</span></td><td data-l="Agent"><b>Empiric broad-spectrum</b></td><td data-l="Why">Cultures first, then narrow once C&amp;S returns</td></tr>
+    </tbody></table></div></div>
+  </article>
+
+  <article class="gsec" data-u="a" id="g-gen">
+    <header><span class="tag">Anti-infectives</span><h3>Aerosol delivery considerations</h3><p>General considerations from lecture</p></header>
+    <div class="gb"><ul>
+      <li>Antibiotic solutions are <b>more viscous</b> than bronchodilator solutions.</li>
+      <li>Some antibiotics are <b>physically incompatible</b>; give drugs in <b>separate nebulizer treatments</b>.</li>
+      <li>Give a <b>bronchodilator before</b> the antibiotic.</li>
+      <li>Reduce environmental contamination and staff exposure with <b>expiratory filters, one-way valves and a thumb control</b>.</li></ul></div>
+  </article>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem("pharmrev1")||"{}")}catch(e){store={}}
+const save=()=>{try{localStorage.setItem("pharmrev1",JSON.stringify(store))}catch(e){}};
+let unit=store.unit||"all";
+const inUnit=u=>unit==="all"||u===unit;
+const X='<span class="x">Beyond slides</span>';
+
+/* Quiz: [unit, topic, question, [correct, ...wrong], explanation, beyondSlides] */
+const Q=[
+["s","Nicotine","Nicotine produces its effects by stimulating which receptors?",["Nicotinic cholinergic (acetylcholine) receptors in autonomic ganglia, skeletal muscle and brain","Beta-2 adrenergic receptors in bronchial smooth muscle","Muscarinic receptors only","Histamine H1 receptors"],"Nicotine and lobeline are alkaloids that stimulate acetylcholine receptors of both sympathetic and parasympathetic systems, plus nicotinic receptors at skeletal muscle and in the brain."],
+["s","Physical addiction","Which finding is a sign of strong physical addiction to nicotine?",["Smokes within 30 minutes of rising","Smokes 8 cigarettes a day","Smokes only at parties","Easily skips smoking at the movies"],"Lecture signs: >15 cigarettes/day, deep frequent inhaling, smoking within 30 minutes of rising, hating to give up the first morning cigarette, trouble refraining in smoke-free places, smoking when bed-ridden."],
+["s","Physical addiction","A sign of strong physical addiction is smoking more than how many cigarettes a day?",["15","5","30","40"],"More than 15 cigarettes per day is listed as a sign of strong physical addiction."],
+["s","Fagerström","What Fagerström (FTND) score indicates high nicotine dependence?",["6 or higher","3 or higher","10 only","Any score above 0"],"A score of 6 or higher indicates high dependence; these patients struggle to get past initial withdrawal."],
+["s","Fagerström","A patient scores 5 on the Fagerström test. How is this interpreted?",["Moderate dependence","Low dependence","High dependence","Very high dependence"],"0–2 low, 3–4 low to moderate, 5 moderate, 6–7 high, 8–10 very high."],
+["s","Fagerström","A patient scores 3 on the FTND. Interpretation?",["Low to moderate dependence","Low dependence","Moderate dependence","High dependence"],"3–4 points = low to moderate dependence."],
+["s","Fagerström","A patient scores 9 on the FTND. Interpretation?",["Very high dependence","High dependence","Moderate dependence","Not scorable; maximum is 6"],"8–10 points = very high dependence. The maximum score is 10."],
+["s","Fagerström","A patient smokes their first cigarette within 5 minutes of waking. How many points does that item earn?",["3","1","2","0"],"Time to first cigarette: >60 min = 0, 31–60 = 1, 6–30 = 2, within 5 min = 3."],
+["s","Fagerström","A patient smokes 25 cigarettes a day. How many points on that FTND item?",["2","1","3","0"],"Cigarettes/day: ≤10 = 0, 11–20 = 1, 21–30 = 2, ≥31 = 3."],
+["s","Fagerström","Which FTND items can score up to 3 points?",["Time to first cigarette and cigarettes per day","Smoking when ill and smoking in forbidden places","Which cigarette you’d hate to give up","All six items"],"Only time to first cigarette and cigarettes per day score 0–3; the other four are yes/no (0 or 1)."],
+["s","Fagerström","A patient with a high FTND score (6+) is expected to…",["Have difficulty overcoming initial withdrawal symptoms","Need no pharmacotherapy","Have low risk of relapse","Be unable to use any NRT"],"The lecture notes high scorers will have difficulty overcoming the initial withdrawal symptoms."],
+["s","5 A's","Which of the 5 A’s means screening every patient for tobacco use at every visit?",["Ask","Advise","Assess","Arrange"],"Ask: screen all patients for tobacco use, every patient, every visit."],
+["s","5 A's","Determining whether the patient is ready to quit is which A?",["Assess","Ask","Assist","Advise"],"Assess: the patient’s readiness to quit."],
+["s","5 A's","Helping the patient choose pharmacotherapy and counseling options is which A?",["Assist","Arrange","Advise","Assess"],"Assist: build a quit plan, determine pharmacotherapy, recommend counseling and support groups."],
+["s","5 A's","Scheduling follow-up to monitor quitting progress is which A?",["Arrange","Assist","Ask","Assess"],"Arrange: monitor progress and arrange follow-up."],
+["s","5 A's","What is the correct order of the 5 A’s?",["Ask, Advise, Assess, Assist, Arrange","Assess, Ask, Advise, Arrange, Assist","Advise, Ask, Assist, Assess, Arrange","Ask, Assess, Advise, Arrange, Assist"],"Ask → Advise → Assess → Assist → Arrange."],
+["s","5 R's","When are the 5 R’s used?",["When the patient is not ready to quit","Only after the patient has quit successfully","To calculate nicotine dependence","To choose an NRT dose"],"If the patient isn’t ready, talk about the 5 R’s to build motivation."],
+["s","5 R's","“What could quitting mean for your asthma and your kids?” addresses which R?",["Relevance","Risks","Roadblocks","Repeat"],"Relevance ties quitting to the patient’s own health and situation."],
+["s","5 R's","Asking about barriers to quitting is which R?",["Roadblocks","Rewards","Risks","Relevance"],"Roadblocks: ask about barriers to quitting."],
+["s","5 R's","Pointing out the money saved by quitting addresses which R?",["Rewards","Relevance","Repeat","Risks"],"Rewards: the health and financial rewards of quitting."],
+["s","5 R's","The 5th R, Repeat, means…",["Repeat the motivational message at every encounter","Repeat the Fagerström test weekly","Restart NRT after relapse","Repeat the nicotine dose if cravings persist"],"Repeat your motivational presentation during each encounter."],
+["s","NRT","When will pharmacotherapy for smoking cessation succeed?",["Only after the patient has truly decided to quit","As soon as it is prescribed","Only if the FTND score is below 3","Only when combined with bupropion"],"Pharmacotherapy will not be successful until the patient has truly decided to quit."],
+["s","NRT","How should the NRT dose compare with nicotine from smoking?",["Less nicotine than smoking, but enough to reduce withdrawal","Exactly equal to smoking","More than smoking, to stop cravings fast","Any amount; dose doesn’t matter"],"Adjust NRT to deliver less nicotine than smoking but enough to decrease the intensity of withdrawal."],
+["s","NRT","Which is an advantage of NRT over smoking?",["More consistent nicotine blood levels","Higher peak nicotine levels","No nicotine reaches the blood","It is safe to keep smoking while using it"],"NRT produces more consistent blood levels of nicotine than smoking a cigarette."],
+["s","NRT","NRT should be gradually withdrawn and stopped by…",["3 months","2 weeks","1 year","It should be continued indefinitely"],"Replacement formulations should be tapered and stopped by 3 months."],
+["s","NRT","What is the danger of smoking while using a nicotine patch?",["Potentially toxic nicotine blood levels","The patch stops working","Lung irritation from the patch","None; it is encouraged during the first week"],"NRT contains active nicotine; using tobacco at the same time can produce toxic concentrations."],
+["s","NRT","An RT gets nicotine gum residue on their hands. How should they clean it?",["Wash with water only","Scrub with alcohol","Wash with soap and hot water","Apply hand sanitizer"],"Nicotine absorbs through skin; the lecture says use only water."],
+["s","NRT","In which patients should the use of NRT be carefully weighed?",["Cardiovascular disease","Seasonal allergies","Hypothyroidism","Osteoarthritis"],"Use of NRT should be weighed in patients with cardiovascular disease."],
+["s","NRT","Which is NOT one of the four NRT methods from lecture?",["Bupropion tablet","Patch","Nasal spray","Oral inhaler"],"The four methods are patch, gum/lozenge, nasal spray and oral inhaler. Bupropion is a non-nicotine drug."],
+["s","NRT","“Transference” in NRT refers to…",["Dependence shifting from tobacco to the replacement product","Nicotine moving from the patch to the skin","Switching from patch to gum","Passing nicotine to a fetus"],"Transference of nicotine dependency from tobacco to the replacement product can occur."],
+["s","Depression","Why does bupropion help with smoking cessation?",["Its antidepressant effect; depressive symptoms correlate with nicotine dependence","It contains nicotine","It blocks β-lactamase","It causes nausea when the patient smokes"],"Depressed smokers are less likely to quit; bupropion’s antidepressant effect assists cessation."],
+["s","NRT","Which NRT product has the fastest onset, closest to a cigarette?",["Nasal spray","Patch","Lozenge","Oral inhaler"],"Nasal spray is absorbed through the nasal mucosa fastest of all NRT forms.",1],
+["s","NRT","A patient chews nicotine gum while drinking coffee. What is the problem?",["Acidic drinks reduce nicotine absorption from gum","Coffee increases nicotine toxicity","Caffeine inactivates nicotine in the blood","There is no problem"],"Acidic beverages (coffee, soda, juice) lower mouth pH and reduce buccal absorption; avoid 15 min before and during use.",1],
+["s","NRT","Which patient is a poor candidate for nicotine gum?",["A patient with dentures","A patient who smokes 15/day","A patient with a FTND of 4","A patient who wants to control cravings"],"Gum sticks to dentures and strains TMJ; a lozenge is the better short-acting option.",1],
+["s","NRT","Bupropion is contraindicated in a patient with…",["Seizure disorder","Depression","Hypertension controlled on medication","Asthma"],"Bupropion lowers the seizure threshold; also avoid in bulimia/anorexia and MAOI use.",1],
+["a","Spectrum","A broad-spectrum antibiotic is one that…",["Is effective against a wider range of bacteria","Kills only gram-positive bacteria","Is given only by aerosol","Has fewer side effects"],"Broad-spectrum antibiotics are effective against a wider range of bacteria than narrow-spectrum antibiotics."],
+["a","Spectrum","Why switch from a broad- to a narrow-spectrum antibiotic once culture results return?",["To reduce resistance and superinfection","Because narrow drugs are always stronger","Because broad drugs stop working after 48 hours","To increase drug interactions"],"De-escalating limits disruption of normal flora (C. diff, Candida) and resistance pressure.",1],
+["a","Spectrum","When is a broad-spectrum antibiotic most appropriate?",["Empiric therapy in a seriously ill patient before the organism is known","After culture identifies a sensitive organism","For a viral cold","For long-term prophylaxis in healthy adults"],"Broad coverage is used empirically; cultures are drawn first and therapy narrowed later.",1],
+["a","Resistance","Bacteria that produce β-lactamase inactivate which antibiotics?",["Penicillins and cephalosporins","Aminoglycosides","Macrolides","Antifungals"],"β-lactamase destroys the β-lactam ring of penicillins and cephalosporins."],
+["a","Resistance","Which is NOT a resistance mechanism from lecture?",["Bacteria increasing their sensitivity to the drug","Bacterial enzymes destroying the drug","Altered binding-site proteins","Taking antibiotics when not clinically indicated"],"Lecture mechanisms: enzymatic destruction, altered binding proteins, and inappropriate use."],
+["a","Resistance","Which practice contributes to antibiotic resistance?",["Taking antibiotics for a viral infection","Finishing the full prescribed course","Getting cultures before therapy","Narrowing therapy based on sensitivities"],"Resistance develops when patients take antibiotics when not clinically indicated."],
+["a","Resistance","When should cultures be obtained relative to the first antibiotic dose?",["Before the first dose","After 3 days of therapy","Only if the patient fails therapy","Cultures are never needed"],"Drawing cultures first prevents false-negative results and lets you narrow therapy later.",1],
+["a","Basics","A bacteriostatic drug…",["Inhibits replication without destroying the organism","Actively kills bacteria","Only works on viruses","Is always broad-spectrum"],"Bacteriostatic drugs inhibit replication and prevent growth without destroying the organism."],
+["a","Basics","Tobramycin’s effect on gram-negative bacteria is…",["Bactericidal","Bacteriostatic","Antiviral","Antifibrinolytic"],"Aminoglycosides like tobramycin are bactericidal against gram-negative organisms."],
+["a","Monitoring","Which finding shows a clinical response to anti-infective therapy?",["Declining WBC count and fever resolved","Rising WBC count","New infiltrate on chest X-ray","Increased sputum production"],"Clinical response: symptoms gone, better cough, less dyspnea, falling WBC, no fever."],
+["a","Monitoring","A microbiologic response to therapy means…",["The microorganism has been eliminated","The patient feels better","The fever is gone","The WBC is normal"],"Microbiologic response = the organism has been eliminated."],
+["a","Antiprotozoal","Aerosolized pentamidine (NebuPent) is approved for…",["Prophylaxis of Pneumocystis jiroveci pneumonia","Treatment of RSV","Chronic Pseudomonas in CF","Active tuberculosis"],"Pentamidine is approved for prophylactic treatment of Pneumocystis pneumonia in immunocompromised patients."],
+["a","Antiprotozoal","Pneumocystis jiroveci was formerly called…",["Pneumocystis carinii","Pseudomonas aeruginosa","Mycobacterium avium","Candida albicans"],"It was formerly named Pneumocystis carinii (hence “PCP”)."],
+["a","Antiprotozoal","Which nebulizer is approved for aerosolized pentamidine?",["Respirgard II","SPAG","Diskhaler","Altera"],"Pentamidine is approved for use with the Respirgard II nebulizer."],
+["a","Antiprotozoal","Which patients typically receive pentamidine prophylaxis?",["Patients with AIDS or organ transplants","Patients with asthma","Healthy adults during flu season","Infants with RSV"],"Patients with impaired immune systems: AIDS and organ transplant recipients."],
+["a","Aminoglycoside","Inhaled tobramycin (TOBI) is used to manage…",["Chronic Pseudomonas aeruginosa infection in CF","Pneumocystis pneumonia","Influenza","Active TB"],"TOBI manages chronic Pseudomonas aeruginosa infection in CF as an alternative to IV therapy."],
+["a","Aminoglycoside","Tobramycin belongs to which antibiotic family?",["Aminoglycosides","Macrolides","Cephalosporins","Fluoroquinolones"],"Tobramycin is a member of the aminoglycoside family."],
+["a","Aminoglycoside","Which is a precaution for inhaled tobramycin?",["Do not mix it with other drugs in the nebulizer","Mix it with albuterol to save time","Safe in pregnancy","Give it without containment"],"TOBI should not be mixed, should be given under containment, can cause fetal harm, and may cause cough and bronchospasm."],
+["a","Aminoglycoside","Aminoglycosides given to pregnant women can cause…",["Fetal harm","Orange urine","Optic neuritis","Thrush"],"Aminoglycosides can cause fetal harm if administered to pregnant women."],
+["a","Monobactam","Inhaled aztreonam (Cayston) is approved for CF patients of what age?",["7 years and older","Any age including newborns","18 years and older","Over 65 only"],"Cayston is approved for children ≥7 years with cystic fibrosis."],
+["a","Monobactam","Aztreonam has a wide spectrum of activity against…",["Gram-negative organisms","Gram-positive organisms only","Fungi","Viruses"],"Aztreonam has wide activity against gram-negative organisms in CF airways."],
+["a","TB","TB treatment consists of…",["A combination of first-line drugs","A single drug for 2 weeks","Second-line drugs first","Antivirals"],"TB treatment uses a combination of first-line drugs."],
+["a","TB","Second-line TB drugs are reserved for…",["Treatment-resistant TB or drug intolerance","All new TB cases","Latent TB only","Children"],"Second-line drugs are for resistant TB or intolerance of first-line drugs."],
+["a","TB","Isoniazid’s major toxicity is…",["Hepatic (liver) toxicity","Ototoxicity","Bronchospasm","Nephrotoxicity"],"Isoniazid is used for prophylaxis and treatment and has major hepatic toxicity."],
+["a","TB","Isoniazid is used for…",["Both prophylaxis and treatment of TB","Only treatment of MDR-TB","Only fungal infections","Pulmonary hemorrhage"],"Isoniazid is used for both prophylaxis and treatment."],
+["a","TB","Which first-line TB drug turns body fluids orange-red?",["Rifampin","Ethambutol","Isoniazid","Pyrazinamide"],"Rifampin discolors urine, tears and sweat orange-red and has many drug interactions.",1],
+["a","TB","Ethambutol requires monitoring of…",["Vision (optic neuritis)","Hearing","Blood glucose","Peak flow"],"Ethambutol can cause optic neuritis; check acuity and red-green color vision.",1],
+["a","TB","A TB patient develops pulmonary hemorrhage. What aerosolized drug is effective?",["Tranexamic acid (TXA)","Ribavirin","Pentamidine","Racemic epinephrine"],"Nebulized TXA is effective for pulmonary hemorrhage."],
+["a","TB","How does tranexamic acid work?",["Antifibrinolytic: stabilizes existing clots","Kills Mycobacterium tuberculosis","Dissolves clots","Bronchodilates"],"TXA is an antifibrinolytic that stabilizes pre-existing clots to stop or reduce bleeding."],
+["a","Antiviral","Ribavirin is indicated for RSV in…",["Infants and children at risk of severe disease, e.g., transplant","All infants with RSV","Adults with the common cold","Healthy children with mild RSV"],"Ribavirin is for at-risk infants/children; not recommended for routine RSV, considered for life-threatening infection."],
+["a","Antiviral","AHRQ has designated ribavirin as…",["Possibly ineffective","First-line for all RSV","Contraindicated in transplant","Effective against bacteria"],"The Agency for Healthcare Research and Quality designated ribavirin “possibly ineffective.”"],
+["a","Antiviral","Ribavirin is aerosolized using which device?",["SPAG (small particle aerosol generator)","Diskhaler","Respirgard II","Metered-dose inhaler"],"Ribavirin is delivered by SPAG."],
+["a","Antiviral","Why don’t standard surgical masks protect staff during ribavirin aerosol?",["They don’t stop 1–2 µm particles","Ribavirin absorbs through the mask","Masks react with ribavirin","They do protect staff fully"],"Standard surgical masks do not prevent inhalation of 1–2 µm particles."],
+["a","Antiviral","Which statement about ribavirin exposure is from lecture?",["Dermal absorption seems negligible","Dermal absorption is the main hazard","It must be washed off with water only","It is safe to aerosolize without containment"],"Dermal absorption appears negligible; containment helps when aerosolizing into an oxygen hood."],
+["a","Antiviral","Zanamivir is delivered by…",["A dry powder Diskhaler","SPAG","Respirgard II","Small-volume nebulizer only"],"Zanamivir is available in a dry powder Diskhaler device."],
+["a","Antiviral","Zanamivir is approved to treat…",["Uncomplicated influenza early in onset","RSV","Bacterial pneumonia","Pneumocystis pneumonia"],"Approved for uncomplicated influenza in adults and children older than 5 during early onset."],
+["a","Antiviral","Zanamivir is NOT beneficial for…",["Infections other than influenza","Influenza A","Influenza B","Early-onset flu"],"It’s not beneficial in patients with infections other than influenza."],
+["a","Antiviral","Why is zanamivir a poor choice for a patient with asthma?",["It can cause bronchospasm","It causes hepatotoxicity","It turns urine orange","It is only given IV"],"Inhaled zanamivir can trigger bronchospasm in reactive airway disease; oral oseltamivir is preferred.",1],
+["a","Delivery","Before an aerosolized antibiotic, you should…",["Give a bronchodilator","Give a mucolytic mixed in the same cup","Give a sedative","Have the patient fast"],"Recommend administering a bronchodilator before therapy."],
+["a","Delivery","Two aerosolized antibiotics are ordered. How should they be given?",["In separate nebulizer treatments","Mixed in one nebulizer to save time","On alternate days only","By MDI"],"Some antibiotics are physically incompatible; give drugs in separate treatments."],
+["a","Delivery","How do antibiotic solutions differ from bronchodilator solutions?",["They are more viscous","They are less viscous","They are always powders","They need no nebulizer"],"Antibiotic solutions are more viscous than bronchodilator solutions."],
+["a","Delivery","Staff exposure to aerosolized antibiotics is reduced by…",["Expiratory filters with one-way valves and a thumb control","Standard surgical masks","Opening a window","Increasing nebulizer flow"],"Expiratory filters with one-way valves and a thumb control reduce environmental contamination."],
+["a","Classes","Which drug is an antifungal?",["Amphotericin B","Azithromycin","Acyclovir","Aztreonam"],"Amphotericin B is a polyene antifungal used for severe systemic fungal infections.",1],
+["a","Classes","Amphotericin B’s major toxicity is…",["Nephrotoxicity","Hepatotoxicity","Optic neuritis","Orange body fluids"],"Amphotericin B is notorious for kidney toxicity and infusion reactions.",1],
+["a","Classes","Azithromycin belongs to which class?",["Macrolides","Aminoglycosides","Penicillins","Azole antifungals"],"Azithromycin is a macrolide, often used for atypical pneumonia.",1],
+["a","Classes","Which drug covers MRSA?",["Vancomycin","Penicillin G","Aztreonam","Amoxicillin"],"MRSA resists β-lactams; vancomycin (glycopeptide) or linezolid is used.",1],
+["a","Classes","Which group is matched correctly?",["Zanamivir: antiviral","Pentamidine: antitubercular","Isoniazid: antifungal","Tobramycin: antiviral"],"Zanamivir is an antiviral; pentamidine antiprotozoal; isoniazid antitubercular; tobramycin antibacterial."]
+];
+
+/* Cases share the quiz format */
+const C=[
+["s","NRT choice","A 58-year-old with full dentures smokes 12 cigarettes a day, first one about 45 minutes after waking. She wants a short-acting product for cravings. Best choice?",["Nicotine lozenge, 2 mg","Nicotine gum, 4 mg","Nicotine gum, 2 mg","Nasal spray"],"Dentures rule out gum. First cigarette after 30 minutes → 2 mg strength.",1],
+["s","NRT choice","A patient says, “What I really miss is having something in my hand and bringing it to my mouth.” Which NRT fits best?",["Nicotine oral inhaler","Nicotine patch","Bupropion","Nicotine lozenge"],"The oral inhaler mimics the hand-to-mouth ritual; nicotine absorbs in the mouth and throat.",1],
+["s","NRT choice","A nurse who smokes 20 cigarettes a day evenly through long shifts wants one product she can apply once and forget. Best choice?",["21 mg nicotine patch","Nicotine nasal spray","2 mg nicotine gum","Oral inhaler"],"Steady smoker, >10/day, wants once-daily: 21 mg patch gives steady levels without repeated dosing.",1],
+["s","NRT choice","A 2-pack-a-day smoker (FTND 9) is on a 21 mg patch but still has intense breakthrough cravings. Next step?",["Add a short-acting NRT (combination therapy)","Stop NRT and start smoking reduction","Double the patch to 42 mg","Switch to nothing; cravings will pass"],"Combination NRT (patch + gum, lozenge, spray or inhaler) is the most effective approach for high dependence.",1],
+["s","NRT choice","A heavy smoker with intense, sudden cravings wants the fastest-acting nicotine replacement. No nasal or airway disease. Best choice?",["Nicotine nasal spray","Nicotine patch","Varenicline","Nicotine lozenge"],"Nasal spray has the fastest onset of any NRT, closest to a cigarette.",1],
+["s","NRT choice","A patient with chronic sinusitis and allergic rhinitis wants fast craving relief. Which product should you avoid?",["Nicotine nasal spray","Nicotine gum","Nicotine lozenge","Nicotine patch"],"Nasal disease and rhinitis make the spray poorly tolerated.",1],
+["s","NRT choice","A patient who lights up within 5 minutes of waking, no dental problems, chooses gum. Which strength?",["4 mg","2 mg","1 mg","Strength doesn’t matter"],"First cigarette within 30 minutes of waking → 4 mg gum or lozenge.",1],
+["s","NRT choice","A smoker with a history of major depression would prefer a non-nicotine pill. Best option?",["Bupropion SR","Nicotine patch","Ribavirin","Nicotine nasal spray"],"Lecture: depression correlates with dependence and bupropion’s antidepressant effect helps cessation."],
+["s","NRT choice","A patient with a seizure disorder wants a non-nicotine pill to quit. Which is appropriate?",["Varenicline","Bupropion SR","Either; no difference","Neither; pills are never used"],"Bupropion lowers the seizure threshold and is contraindicated; varenicline is the non-nicotine alternative.",1],
+["s","Readiness","A patient says, “I’m not interested in quitting right now.” What should you do?",["Use the 5 R’s to build motivation","Start a nicotine patch anyway","Score the FTND and discharge","Stop discussing smoking"],"If not ready, talk about Relevance, Risks, Rewards, Roadblocks, and Repeat at each encounter. Pharmacotherapy won’t work until the patient decides to quit."],
+["s","Patient education","A patient on a nicotine patch admits he still smokes 5 cigarettes a day. What do you teach?",["Stop smoking completely: combined use can cause nicotine toxicity","That is fine for the first month","Remove the patch on smoking days only","Switch to a higher-dose patch"],"NRT contains active nicotine; smoking at the same time can produce toxic levels. Patients should stop smoking when they start therapy."],
+["s","Patient education","A patch user reports vivid dreams and trouble sleeping. Best advice?",["Remove the patch at bedtime (16-hour use)","Stop all NRT immediately","Apply two patches at night","Switch to smoking at night"],"Sleep disturbance is a common patch effect; removing it before bed usually resolves it.",1],
+["s","Patient education","A patient has used NRT for 5 months and can’t give it up. What has happened?",["Transference of dependence to the replacement product","Successful therapy; continue indefinitely","Nicotine toxicity","Resistance to nicotine"],"NRT should be tapered and stopped by 3 months; dependence can transfer to the product."],
+["a","Recommend","A 19-year-old with CF has chronic Pseudomonas aeruginosa and wants an alternative to IV antibiotics. Recommend:",["Inhaled tobramycin (TOBI)","Aerosolized pentamidine","Ribavirin by SPAG","Zanamivir"],"TOBI (aminoglycoside) manages chronic Pseudomonas in CF as an alternative to IV therapy."],
+["a","Recommend","A 9-year-old with CF needs an inhaled antibiotic with wide gram-negative coverage, and the team wants an option other than an aminoglycoside. Recommend:",["Inhaled aztreonam (Cayston)","Inhaled tobramycin","Ribavirin","Isoniazid"],"Cayston has wide gram-negative activity in CF airways and is approved for ages ≥7."],
+["a","Recommend","A patient with AIDS needs Pneumocystis pneumonia prophylaxis and can’t tolerate oral options. Recommend:",["Aerosolized pentamidine via Respirgard II","Zanamivir via Diskhaler","Inhaled tobramycin","Nebulized TXA"],"Pentamidine (NebuPent) is approved for PCP prophylaxis in immunocompromised patients, given with the Respirgard II."],
+["a","Recommend","An infant after heart transplant has life-threatening RSV. Which aerosolized agent may be considered?",["Ribavirin via SPAG","Zanamivir","Pentamidine","Aztreonam"],"Ribavirin is for high-risk infants with severe, life-threatening RSV; not for routine RSV."],
+["a","Recommend","A healthy 30-year-old has had flu symptoms for 24 hours, uncomplicated, no lung disease. Which inhaled agent fits?",["Zanamivir (Diskhaler)","Ribavirin","Tobramycin","Amphotericin B"],"Zanamivir treats uncomplicated influenza early in onset."],
+["a","Recommend","A patient with moderate persistent asthma has early influenza. Which is the better antiviral choice?",["Oral oseltamivir rather than inhaled zanamivir","Inhaled zanamivir","Ribavirin by SPAG","Antibiotics"],"Inhaled zanamivir can cause bronchospasm in asthma or COPD.",1],
+["a","Recommend","A newly diagnosed patient has active pulmonary TB. Initial therapy?",["Combination of first-line drugs","Isoniazid alone","Second-line drugs","Inhaled tobramycin"],"TB treatment is always a combination of first-line drugs; second-line drugs are for resistance or intolerance."],
+["a","Recommend","A health care worker has a positive TB skin test but no active disease. Which drug is used for prophylaxis?",["Isoniazid","Ethambutol alone","Ribavirin","Pentamidine"],"Isoniazid is used for both prophylaxis and treatment. Monitor the liver."],
+["a","Recommend","A patient with TB develops pulmonary hemorrhage. Which nebulized drug helps?",["Tranexamic acid","Ribavirin","Acetylcysteine","Pentamidine"],"Nebulized TXA, an antifibrinolytic, stabilizes existing clots."],
+["a","Recommend","A patient on isoniazid now has jaundice and elevated liver enzymes. What is the likely cause?",["Isoniazid hepatotoxicity","Ribavirin exposure","Rifampin color change","Normal response"],"Isoniazid has major hepatic toxicity."],
+["a","Recommend","A COPD patient on an inhaled steroid has white plaques on the tongue (thrush). Recommend:",["Nystatin or fluconazole, and rinse mouth after the ICS","Vancomycin","Inhaled tobramycin","Stop all inhalers permanently"],"Oral candidiasis is treated with an antifungal; rinsing after ICS prevents it.",1],
+["a","Recommend","An ICU patient is septic; cultures are drawn and the organism is unknown. Initial antibiotic approach?",["Empiric broad-spectrum, then narrow once C&S returns","Narrow-spectrum penicillin G only","Wait for culture results before treating","Antiviral therapy"],"Start broad when the organism is unknown, then de-escalate based on sensitivities.",1],
+["a","Recommend","Sputum culture grows an organism sensitive to a narrow-spectrum drug; the patient is on a carbapenem. Next step?",["De-escalate to the narrow-spectrum drug","Add a second broad-spectrum drug","Continue the carbapenem indefinitely","Stop all antibiotics"],"Narrowing reduces resistance and superinfection risk.",1],
+["a","Recommend","Sputum grows MRSA. Which agent is appropriate?",["Vancomycin or linezolid","Amoxicillin","Cefazolin","Penicillin G"],"MRSA has altered binding proteins, so β-lactams don’t work.",1],
+["a","Recommend","A lung transplant patient develops invasive aspergillosis. Which antifungal is usually first choice?",["Voriconazole","Nystatin","Fluconazole","Ribavirin"],"Voriconazole is the azole of choice for Aspergillus.",1],
+["a","Delivery","Albuterol and tobramycin are both due. How do you give them?",["Albuterol first, then tobramycin in a separate treatment","Mix both in one nebulizer","Tobramycin first, albuterol later in the day","Skip the albuterol"],"Bronchodilator before antibiotic; never mix; separate nebulizer treatments."]
+];
+
+/* Flashcards: [unit, front, back, beyondSlides] */
+const F=[
+["s","What do nicotine and lobeline stimulate?","Acetylcholine receptors of sympathetic and parasympathetic systems, plus nicotinic receptors at skeletal muscle and in the brain."],
+["s","6 signs of strong physical addiction","&gt;15 cigarettes/day; frequent deep inhaling; smokes within 30 min of rising; hates to give up first morning cigarette, smokes more in morning; hard to refrain in smoke-free places; smokes when bed-ridden."],
+["s","FTND score for high dependence","6 or higher. These patients will have difficulty overcoming initial withdrawal symptoms."],
+["s","FTND interpretation scale","0–2 low · 3–4 low to moderate · 5 moderate · 6–7 high · 8–10 very high"],
+["s","FTND: time to first cigarette scoring","&gt;60 min = 0 · 31–60 = 1 · 6–30 = 2 · within 5 min = 3"],
+["s","FTND: cigarettes per day scoring","≤10 = 0 · 11–20 = 1 · 21–30 = 2 · ≥31 = 3"],
+["s","The 5 A’s (in order)","Ask, Advise, Assess, Assist, Arrange"],
+["s","Ask","Screen all patients for tobacco use: every patient, every visit."],
+["s","Assist","Help the patient plan the quit, determine pharmacotherapy, recommend counseling and support groups."],
+["s","Arrange","Monitor progress with quitting and arrange follow-up."],
+["s","The 5 R’s (when not ready)","Relevance, Risks, Rewards, Roadblocks, Repeat"],
+["s","Roadblocks","Ask about barriers to quitting."],
+["s","Repeat","Repeat the motivational message at every encounter."],
+["s","Four methods of NRT","Patch · gum/lozenge · nasal spray · oral inhaler"],
+["s","NRT dose vs smoking","Less nicotine than smoking, but enough to decrease withdrawal intensity. More consistent blood levels than a cigarette."],
+["s","When should NRT be stopped?","Gradually withdrawn and stopped by 3 months."],
+["s","Smoking while on NRT","Can produce potentially toxic nicotine blood levels. Stop smoking when therapy starts."],
+["s","Skin contact with nicotine product","Nicotine absorbs through skin; wash with water only. Dispose of used products properly."],
+["s","NRT caution population","Cardiovascular disease: weigh use carefully."],
+["s","Why bupropion helps","Depressive symptoms correlate with nicotine dependence; its antidepressant effect assists cessation."],
+["s","Lecture recommendations for cessation","Group counseling, NRT, drug therapy, frequent reminders, and talks with an RT about smoking’s cardiopulmonary effects."],
+["s","Gum vs lozenge strength rule","4 mg if first cigarette within 30 min of waking; otherwise 2 mg.",1],
+["s","Fastest-onset NRT","Nasal spray (Rx). Avoid in nasal or reactive airway disease.",1],
+["s","Best NRT for denture wearer","Lozenge (gum sticks to dentures).",1],
+["s","Bupropion contraindications","Seizure disorder, bulimia or anorexia, MAOI use.",1],
+["s","Varenicline mechanism","Partial agonist at nicotinic receptors: eases cravings and blocks the reward from smoking. Start 1 week before quit date.",1],
+["a","Antimicrobial / anti-infective / antibiotic","Natural or synthetic chemicals toxic to bacteria and other microorganisms."],
+["a","Broad- vs narrow-spectrum","Broad = effective against a wider range of bacteria. Narrow = targets a limited group."],
+["a","Bacteriostatic vs bactericidal","Bacteriostatic inhibits replication without destroying; bactericidal actively kills."],
+["a","3 ways resistance develops (lecture)","1) Bacterial enzymes destroy the drug (β-lactamase vs penicillins and cephalosporins). 2) Altered binding-site proteins. 3) Antibiotics taken when not indicated."],
+["a","Clinical response to therapy","Symptoms gone, better cough, less SOB, declining WBC, fever eliminated."],
+["a","Microbiologic response","The microorganism has been eliminated."],
+["a","Pentamidine (NebuPent)","Antiprotozoal. PCP (Pneumocystis jiroveci, formerly carinii) prophylaxis in AIDS and transplant. Respirgard II nebulizer."],
+["a","Tobramycin (TOBI)","Aminoglycoside, gram-negative, bactericidal. Chronic Pseudomonas in CF; alternative to IV."],
+["a","Tobramycin precautions","Don’t mix with other drugs; containment; fetal harm in pregnancy; cough and bronchospasm."],
+["a","Aztreonam (Cayston)","Parenteral and inhaled. Wide gram-negative activity in CF. Ages ≥7."],
+["a","TB treatment principle","Combination of first-line drugs. Second-line for resistance or intolerance."],
+["a","Isoniazid","Prophylaxis and treatment of TB. Major hepatic toxicity."],
+["a","TXA in TB","Nebulized for pulmonary hemorrhage. Antifibrinolytic: stabilizes existing clots."],
+["a","Ribavirin","Influenza, HSV; RSV in at-risk infants (transplant). Not routine; life-threatening only. AHRQ: “possibly ineffective.” SPAG."],
+["a","Ribavirin environmental precautions","Surgical masks don’t stop 1–2 µm particles; dermal absorption negligible; containment with oxygen hood."],
+["a","Zanamivir (Relenza)","Uncomplicated influenza, adults and children &gt;5, early onset. Off-label H1N1. Dry-powder Diskhaler. No benefit for non-flu infections."],
+["a","Aerosol antibiotic considerations","More viscous than bronchodilators; incompatibilities → separate treatments; bronchodilator first; expiratory filters with one-way valves and thumb control."],
+["a","First-line TB drugs (RIPE)","Rifampin (orange fluids), Isoniazid (liver, neuropathy), Pyrazinamide (liver, uric acid), Ethambutol (optic neuritis).",1],
+["a","Antifungal classes","Polyenes (amphotericin B, nystatin), azoles (fluconazole, voriconazole), echinocandins (caspofungin).",1],
+["a","Amphotericin B","Severe systemic fungal infections. Nephrotoxic; infusion reactions.",1],
+["a","When to use broad-spectrum","Empiric therapy when the organism is unknown; draw cultures first, then de-escalate to narrow.",1],
+["a","Antiviral classes","Ribavirin (nucleoside analog, RSV); neuraminidase inhibitors zanamivir and oseltamivir (influenza).",1]
+];
+
+/* ---------- quiz/case runner ---------- */
+function Runner(root,bar,pool,key){
+  let st=null;
+  const start=(items)=>{st={items:items.map(it=>({it,ord:shuffle(it[3].map((_,i)=>i))})),i:0,score:0,pick:null,missed:[]};draw()};
+  const draw=()=>{
+    const n=st.items.length;bar.style.width=(n?Math.round(st.i/n*100):0)+"%";
+    if(!n){root.innerHTML='<div class="qcard"><p>No items for this unit.</p></div>';return}
+    if(st.i>=n){
+      const pct=Math.round(st.score/n*100);
+      const best=Math.max(store[key+"best"]||0,pct);store[key+"best"]=best;save();
+      root.innerHTML='<div class="qcard sum"><div class="big">'+st.score+'/'+n+'</div><p>'+pct+'% correct · your best: '+best+'%</p><div class="ctl" style="justify-content:center">'+(st.missed.length?'<button class="btn gold" data-act="retry">Retry the '+st.missed.length+' missed</button>':'')+'<button class="btn pri" data-act="again">Start over</button></div>'+(st.missed.length?'<div class="miss"><h3>Review what you missed</h3>'+st.missed.map(m=>'<div><b>'+esc(m[2])+'</b><small>Answer: '+esc(m[3][0])+'. '+esc(m[4])+'</small></div>').join('')+'</div>':'<p>Perfect run.</p>')+'</div>';
+      return}
+    const {it,ord}=st.items[st.i],p=st.pick;
+    let h='<div class="qcard"><div class="qmeta"><span>Question <b>'+(st.i+1)+'</b> of '+n+'</span><span>Score <b>'+st.score+'</b></span><span>'+(it[0]==="s"?"Smoking cessation":"Anti-infectives")+': '+esc(it[1])+'</span>'+(it[5]?X:'')+'</div><p class="qtext">'+esc(it[2])+'</p><div class="opts">';
+    ord.forEach((oi,k)=>{let c="";if(p!==null){if(oi===0)c=" right";else if(oi===p)c=" wrong"}
+      h+='<button class="opt'+c+'" data-o="'+oi+'"'+(p!==null?' disabled':'')+'><span class="k">'+(k+1)+'</span><span>'+esc(it[3][oi])+'</span></button>'});
+    h+='</div>';
+    if(p!==null)h+='<div class="expl">'+(p===0?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> The answer is <b>'+esc(it[3][0])+'</b>. ')+esc(it[4])+'</div><div class="next"><button class="btn pri" data-act="next">'+(st.i+1<n?'Next question':'See results')+'</button></div>';
+    root.innerHTML=h+'</div>';
+  };
+  root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.o!==undefined&&st.pick===null){choose(+b.dataset.o)}
+    else if(b.dataset.act==="next"){st.i++;st.pick=null;draw();root.scrollIntoView({block:"nearest"})}
+    else if(b.dataset.act==="retry"){start(shuffle(st.missed))}
+    else if(b.dataset.act==="again"){start(pool())}});
+  const choose=o=>{const it=st.items[st.i].it;st.pick=o;if(o===0)st.score++;else st.missed.push(it);draw();const nb=root.querySelector('[data-act=next]');if(nb)nb.focus()};
+  return{start,key:k=>{if(!st||st.i>=st.items.length)return;
+    if(st.pick===null&&/^[1-5]$/.test(k)){const ord=st.items[st.i].ord;const idx=+k-1;if(idx<ord.length)choose(ord[idx])}
+    else if(st.pick!==null&&k==="Enter"){st.i++;st.pick=null;draw()}}};
+}
+const quizPool=()=>{const n=+$("#qlen").value;return shuffle(Q.filter(q=>inUnit(q[0]))).slice(0,n)};
+const casePool=()=>shuffle(C.filter(q=>inUnit(q[0])));
+const quiz=Runner($("#quiz"),$("#qbar"),quizPool,"q");
+const cases=Runner($("#cases"),$("#cbar"),casePool,"c");
+$("#qnew").onclick=()=>quiz.start(quizPool());
+$("#qlen").onchange=()=>quiz.start(quizPool());
+$("#cnew").onclick=()=>cases.start(casePool());
+
+/* ---------- flashcards ---------- */
+store.known=store.known||{};
+let deck=[],fi=0,back=false;
+const fid=c=>c[1].slice(0,40);
+const buildDeck=(sh)=>{let d=F.filter(c=>inUnit(c[0]));if($("#fhide").checked)d=d.filter(c=>!store.known[fid(c)]);deck=sh?shuffle(d):d;fi=0;back=false;drawCard()};
+const drawCard=()=>{
+  const el=$("#flash");const all=F.filter(c=>inUnit(c[0]));
+  $("#fknown").textContent=all.filter(c=>store.known[fid(c)]).length+" of "+all.length;
+  if(!deck.length){el.className="flash";el.innerHTML='<span class="ftxt">You know every card in this deck. Untick “Hide cards I know” or reset progress.</span>';$("#fpos").textContent="0 / 0";return}
+  const c=deck[fi];el.className="flash"+(back?" back":"");
+  el.innerHTML='<span class="side">'+(back?"Answer":"Prompt")+(c[3]?" "+X:"")+(store.known[fid(c)]?" · known":"")+'</span><span class="ftxt">'+(back?c[2]:esc(c[1]))+'</span><span class="tap">'+(back?"tap to see prompt":"tap to reveal")+'</span>';
+  $("#fpos").textContent=(fi+1)+" / "+deck.length;
+};
+const fnext=()=>{if(!deck.length)return;fi=(fi+1)%deck.length;back=false;drawCard()};
+$("#flash").onclick=()=>{back=!back;drawCard()};
+$("#fgot").onclick=()=>{if(!deck.length)return;store.known[fid(deck[fi])]=1;save();if($("#fhide").checked){deck.splice(fi,1);if(fi>=deck.length)fi=0;back=false;drawCard()}else fnext()};
+$("#fagain").onclick=()=>{if(!deck.length)return;delete store.known[fid(deck[fi])];save();fnext()};
+$("#fshuf").onclick=()=>buildDeck(true);
+$("#fhide").onchange=()=>buildDeck(false);
+$("#freset").onclick=()=>{store.known={};save();buildDeck(false)};
+
+/* ---------- Fagerström ---------- */
+const FT=[
+ ["How soon after you wake up do you smoke your first cigarette?",["After 60 min","31–60 min","6–30 min","Within 5 min"]],
+ ["Is it difficult to refrain from smoking where it is forbidden (church, library, theatre)?",["No","Yes"]],
+ ["Which cigarette would you hate most to give up?",["Any other","First one in the morning"]],
+ ["How many cigarettes a day do you smoke?",["10 or fewer","11–20","21–30","31 or more"]],
+ ["Do you smoke more in the first hours after waking than the rest of the day?",["No","Yes"]],
+ ["Do you smoke when so ill that you are in bed most of the day?",["No","Yes"]]];
+$("#fform").innerHTML=FT.map((q,i)=>'<fieldset><legend>'+(i+1)+'. '+q[0]+'</legend><div class="seg">'+q[1].map((o,v)=>'<label><input type="radio" name="f'+i+'" id="f'+i+'-'+v+'" value="'+v+'"><span>'+o+' <em>'+v+' pt</em></span></label>').join('')+'</div></fieldset>').join('');
+const LV=[[0,2,"Low dependence"],[3,4,"Low to moderate dependence"],[5,5,"Moderate dependence"],[6,7,"High dependence"],[8,10,"Very high dependence"]];
+let target=null;
+const ans=()=>FT.map((_,i)=>{const r=document.querySelector('input[name=f'+i+']:checked');return r?+r.value:null});
+const drawF=()=>{
+  const a=ans(),done=a.filter(v=>v!==null).length,s=a.reduce((t,v)=>t+(v||0),0);
+  const lv=LV.findIndex(l=>s>=l[0]&&s<=l[1]);
+  let h='<div class="n">'+s+'<small> / 10</small></div><h3>'+(done?LV[lv][2]:"Answer the six questions")+'</h3>';
+  h+='<div class="scale">'+LV.map((_,k)=>'<i class="'+(done&&k===lv?'on':'')+'"></i>').join('')+'</div><div class="scl"><span>0–2</span><span>3–4</span><span>5</span><span>6–7</span><span>8–10</span></div>';
+  h+='<p style="margin:12px 0 0">'+done+' of 6 answered'+(done&&s>=6?'. <b>Score ≥6: high dependence.</b> Expect a hard initial withdrawal.':'')+'</p>';
+  if(done===6){
+    const signs=[];if(a[0]>=2)signs.push("Smokes within 30 minutes of rising");if(a[3]>=2)signs.push("More than 15 cigarettes a day");if(a[2]===1||a[4]===1)signs.push("Morning cigarette is the hardest to give up");if(a[1]===1)signs.push("Hard to refrain in smoke-free places");if(a[5]===1)signs.push("Smokes even when bed-ridden");
+    h+='<ul>'+(signs.length?signs.map(x=>'<li>'+x+'</li>').join(''):'<li>No strong signs of physical addiction from these answers</li>')+'</ul>';
+    h+='<p style="margin:14px 0 0"><b>NRT starting point</b> '+X+'<br>Patch: '+(a[3]>=1?'21 mg (more than 10/day)':'14 mg (10 or fewer/day)')+'. Gum or lozenge: '+(a[0]>=2?'4 mg (first cigarette within 30 min)':'2 mg (first cigarette after 30 min)')+'.'+(s>=6?' High score: consider combination NRT and close follow-up (Arrange).':'')+'</p>';
+  }
+  if(target){const ok=done===6&&a.every((v,i)=>v===target[i]);h+='<p style="margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.12)">'+(done<6?'Practice patient: score all six items, then check.':ok?'<b>Correct.</b> This patient scores '+target.reduce((t,v)=>t+v,0)+'.':'<b>Not yet.</b> Re-read the vignette; '+a.filter((v,i)=>v!==target[i]).length+' item(s) differ.')+'</p>'}
+  $("#fres").innerHTML=h;
+};
+$("#fform").addEventListener("change",drawF);
+$("#fclr").onclick=()=>{$("#fform").reset();target=null;$("#vig").hidden=true;drawF()};
+const VT=[
+ [()=>"lights the first cigarette about an hour and a half after waking",()=>"has the first cigarette about 45 minutes after getting up",()=>"smokes the first cigarette about 15 minutes after waking",()=>"reaches for a cigarette as soon as the alarm goes off, within a few minutes"],
+ [()=>"has no trouble going without at church or the movies",()=>"finds it very hard not to smoke where it is banned"],
+ [()=>"says any cigarette could go",()=>"would hate most to give up the first cigarette of the morning"],
+ [()=>"smokes "+(6+Math.floor(Math.random()*5))+" cigarettes a day",()=>"smokes about "+(12+Math.floor(Math.random()*8))+" cigarettes a day",()=>"smokes about "+(22+Math.floor(Math.random()*8))+" cigarettes a day",()=>"smokes about "+(32+Math.floor(Math.random()*9))+" cigarettes a day"],
+ [()=>"smokes evenly through the day",()=>"smokes more in the first hours after waking than the rest of the day"],
+ [()=>"stops smoking when sick in bed",()=>"still smokes when sick enough to stay in bed all day"]];
+const NAMES=["Mr. Alvarez, 52,","Ms. Chen, 38,","Mr. Okafor, 61,","Ms. Duval, 45,","Mr. Petrov, 29,","Ms. Reyes, 57,"];
+$("#fpat").onclick=()=>{
+  target=FT.map(q=>Math.floor(Math.random()*q[1].length));
+  const p=target.map((v,i)=>VT[i][v]());
+  $("#fform").reset();
+  $("#vig").innerHTML='<b>Practice patient</b><p>'+NAMES[Math.floor(Math.random()*NAMES.length)]+' '+p[0]+'. This patient '+p[3]+', '+p[4]+', and '+p[2]+'. In smoke-free places the patient '+p[1]+', and '+p[5]+'.</p><span class="note">Score each item below; the result panel tells you when you match.</span>';
+  $("#vig").hidden=false;drawF();$("#vig").scrollIntoView({block:"nearest"});
+};
+
+/* ---------- guide ---------- */
+const drawGuide=()=>{
+  const secs=[...document.querySelectorAll(".gsec")];
+  secs.forEach(s=>s.hidden=!inUnit(s.dataset.u));
+  $("#gl").innerHTML=secs.filter(s=>!s.hidden).map(s=>'<a href="#guide" data-g="'+s.id+'">'+s.querySelector("h3").textContent+'</a>').join('');
+};
+$("#gl").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.dataset.g).scrollIntoView({behavior:"smooth"})});
+
+/* ---------- unit + routing ---------- */
+const setUnit=u=>{unit=u;store.unit=u;save();
+  document.querySelectorAll(".unit button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.u===u));
+  quiz.start(quizPool());cases.start(casePool());buildDeck(false);drawGuide();
+  if(u==="a"&&location.hash==="#ftnd")location.hash="#quiz";
+  document.querySelector('nav.tabs a[href="#ftnd"]').hidden=(u==="a");};
+document.querySelectorAll(".unit button").forEach(b=>b.onclick=()=>setUnit(b.dataset.u));
+const VIEWS=["quiz","cards","cases","ftnd","guide"];
+const route=()=>{let v=location.hash.slice(1);if(!VIEWS.includes(v))v="quiz";
+  VIEWS.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v)&&a.setAttribute("aria-current","page"));};
+window.addEventListener("hashchange",route);
+document.addEventListener("keydown",e=>{if(e.target.matches("input,select,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
+  if((e.key==="Enter"||e.key===" ")&&e.target.closest("button"))return;
+  const v=(location.hash.slice(1)||"quiz");
+  if(v==="quiz")quiz.key(e.key);else if(v==="cases")cases.key(e.key);
+  else if(v==="cards"){if(e.key===" "&&e.target.id!=="flash"){e.preventDefault();back=!back;drawCard()}else if(e.key==="ArrowRight")fnext()}});
+
+setUnit(unit);drawF();route();
+}
+</script>
+</body>
+</html>
